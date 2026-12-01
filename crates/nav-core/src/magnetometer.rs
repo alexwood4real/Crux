@@ -19,15 +19,15 @@
 
  /* holds initial mag reading data */
  pub struct FieldData {
-    pub fields: [f32; 3],  /* (x, y, z) */
+    pub fields: [f32; 3],  /* (x, y, z) in microTeslas */
  }
 
  /* holds calculated magnetometer data */
  pub struct MagnetometerData {
-    pub fields: [f32; 3],               /* Magnetic Fields */
-    pub magnitude: f32,                 /* Total Magnetic Field Strength */
-    pub horizontal_magnitude: f32,      /* Horizontal Magnetic Field Strength */
-    pub inclination: f32,               /* Inclination */
+    pub fields: [f32; 3],               /* Magnetic Fields (microTeslas) */
+    pub magnitude: f32,                 /* Total Magnetic Field Strength (microTeslas) */
+    pub horizontal_magnitude: f32,      /* Horizontal Magnetic Field Strength (microTeslas) */
+    pub inclination: f32,               /* Inclination (radians) */
  }
 
  /* calcualte data from initial field readings */
