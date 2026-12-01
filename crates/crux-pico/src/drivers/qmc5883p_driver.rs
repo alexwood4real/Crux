@@ -29,7 +29,7 @@ pub async fn init_qmc5883p(
     scl: Peri<'static, PIN_15>,
     sda: Peri<'static, PIN_14>,
     irq: crate::Irqs,
-) -> Result<QMC5883PI2c, ()> {
+) -> Result<(QMC5883PI2c, Qmc5883PConfig), ()> {
     /* set up I2C bus */
     let i2c = I2c::new_async(i2c_periph, scl, sda, irq, I2cConfig::default());
 
@@ -49,5 +49,5 @@ pub async fn init_qmc5883p(
     }
     Timer::after_millis(50).await;
 
-    Ok(qmc5883p)
+    Ok((qmc5883p, qmc5883p_config))
 }

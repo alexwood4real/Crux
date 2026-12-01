@@ -76,7 +76,7 @@ async fn main(spawner: Spawner) {
     info!("Configure QMC 5883P sensor");
     let qmc5883p = pico2w.qmc5883p;
     match init_qmc5883p(qmc5883p.i2c, qmc5883p.scl, qmc5883p.sda, Irqs).await {
-        Ok(q) => spawner.spawn(qmc5883p_task(q).unwrap()),
+        Ok((q,c)) => spawner.spawn(qmc5883p_task(q, c).unwrap()),
         Err(_) => error!("Failed to init QMC 5883P, check wiring"),
     }
 }
