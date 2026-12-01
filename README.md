@@ -115,16 +115,16 @@ Logging uses the `log` crate over USB serial, not a debug probe. If the board re
 ```
 Crux/
 ├── crates/
-│   ├── crux-pico/   Pico 2 W application: sensor drivers, Embassy tasks, Wi-Fi, USB logging
+│   ├── crux-app/    Pico 2 W application: sensor drivers, Embassy tasks, Wi-Fi, USB logging
 │   └── nav-core/    hardware-independent math: psychrometric/air-data calculations today,
 │                    IMU and magnetometer processing being added
 ├── load_pico.sh     loads the firmware onto the Pico
 └── display.sh       shows the live output in the terminal
 ```
 
-Inside `crux-pico`, `src/drivers/` holds one init function per device and `src/tasks/` holds one Embassy task per sensor or service.
+Inside `crux-app`, `src/drivers/` holds one init function per device and `src/tasks/` holds one Embassy task per sensor or service.
 
-The rule that keeps this reusable: **`crux-pico` depends on `nav-core`, never the other way around.** Nothing in that crate should know about a pin, a bus, or the Embassy runtime.
+The rule that keeps this reusable: **`crux-app` depends on `nav-core`, never the other way around.** Nothing in that crate should know about a pin, a bus, or the Embassy runtime.
 
 ## How to run
 

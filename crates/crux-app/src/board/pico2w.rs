@@ -3,7 +3,7 @@
  * Crux
  *
  * FILE:
- * board.rs
+ * pico2w.rs
  *
  * Description:
  * Pico 2 W pin map and interrupt bindings. Every pin and
