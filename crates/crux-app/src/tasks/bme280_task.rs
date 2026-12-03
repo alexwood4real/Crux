@@ -32,14 +32,14 @@ pub async fn bme280_task(mut bme280: BME280<BME280Spi>) -> ! {
         };
 
         /* convert sample to readable data */
-        let sensor_data: BaroData = BaroData {
+        let baro: BaroData = BaroData {
             temperature: measurements.temperature,
             pressure: measurements.pressure,
             humidity: measurements.humidity,
         };
 
         /* compute weather data from sensor data */
-        if let Some(weather_data) = sensor_data.calculate() {
+        if let Some(weather_data) = baro.calculate() {
             info!("Temperature: {} C", weather_data.temperature);
             info!("Pressure: {} hPa", weather_data.pressure);
             info!("Humidity: {} %", weather_data.humidity);

@@ -3,10 +3,10 @@
  * Crux
  *
  * FILE:
- * bme280_task.rs
+ * mpu6050_task.rs
  *
  * Description:
- * Task that reads and processes data from BME 280
+ * Task that reads and processes data from MPU 6050
  **************************************************************/
 
 /* Public Crates */
