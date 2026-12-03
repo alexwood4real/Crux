@@ -23,25 +23,31 @@ pub async fn qmc5883p_task(mut qmc5883p: QMC5883PI2c, cfg: Qmc5883PConfig) -> ! 
     /* read data from a single sample */
     loop {
         let measurements = match qmc5883p.read_x_y_z().await {
-                Ok(m) => m,
-                Err(e) => { 
-                    error!("Failed to read QMC5883P data: {:?}", e); 
-                    Timer::after_millis(100).await;
-                    continue;
-                }
-            };
-        
+            Ok(m) => m,
+            Err(e) => {
+                error!("Failed to read QMC5883P data: {:?}", e);
+                Timer::after_millis(100).await;
+                continue;
+            }
+        };
+
         /* convert sample to readable data */
-        let fields: FieldData = FieldData { 
-            fields: measurements, 
-            sensitivity: cfg.rng.sensitivity(), 
+        let fields: FieldData = FieldData {
+            fields: measurements,
+            sensitivity: cfg.rng.sensitivity(),
         };
 
         /* compute magnetometer data from sensor data */
         if let Some(magno_data) = fields.calculate() {
-            info!("Fields (x,y,x): ({}, {}, {}) uT", magno_data.fields[0], magno_data.fields[1], magno_data.fields[2]);
+            info!(
+                "Fields (x,y,x): ({}, {}, {}) uT",
+                magno_data.fields[0], magno_data.fields[1], magno_data.fields[2]
+            );
             info!("Magnitude: {} uT", magno_data.magnitude);
-            info!("Horizontal Magnitude: {} uT", magno_data.horizontal_magnitude);
+            info!(
+                "Horizontal Magnitude: {} uT",
+                magno_data.horizontal_magnitude
+            );
             info!("Inclination: {} rad", magno_data.inclination);
             info!("Magnetic Heading: {} rad", magno_data.magnetic_heading);
         } else {

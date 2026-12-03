@@ -9,7 +9,7 @@
  * Task that blinks LED on Pico 2 W board
  **************************************************************/
 
- /* Public Crates */
+/* Public Crates */
 use embassy_time::{Duration, Timer};
 use log::info;
 

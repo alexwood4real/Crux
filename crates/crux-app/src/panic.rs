@@ -9,7 +9,7 @@
  * Handles panics and faults in RAM that survives resets
  **************************************************************/
 
- /* Public Crates */
+/* Public Crates */
 use core::fmt::Write;
 use core::mem::MaybeUninit;
 use core::panic::PanicInfo;

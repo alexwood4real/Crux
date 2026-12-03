@@ -20,8 +20,8 @@
  * Sources:
  * https://www.ncei.noaa.gov/products/geomagnetism-frequently-asked-questions
  **************************************************************/
- use libm::atan2f;
+use libm::atan2f;
 
- pub fn calculate_inclination(z: f32, hmag: f32) -> f32 {
+pub fn calculate_inclination(z: f32, hmag: f32) -> f32 {
     atan2f(z, hmag)
- }
+}

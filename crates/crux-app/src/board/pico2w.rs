@@ -21,8 +21,8 @@ use embassy_rp::{
     dma::InterruptHandler as DmaHandler,
     i2c::InterruptHandler as I2cHandler,
     peripherals::{
-        DMA_CH0, I2C0, I2C1, PIN_4, PIN_5, PIN_14, PIN_15, PIN_16, PIN_17, PIN_18, PIN_19,
-        PIN_23, PIN_24, PIN_25, PIN_29, PIO0, SPI0, USB
+        DMA_CH0, I2C0, I2C1, PIN_4, PIN_5, PIN_14, PIN_15, PIN_16, PIN_17, PIN_18, PIN_19, PIN_23,
+        PIN_24, PIN_25, PIN_29, PIO0, SPI0, USB,
     },
     pio::InterruptHandler as PioHanlder,
     usb::InterruptHandler as UsbHandler,
@@ -82,7 +82,7 @@ impl Pico2w {
             usb: p.USB,
             cyw43: Cyw43Resources {
                 pwr: p.PIN_23,
-                 cs: p.PIN_25,
+                cs: p.PIN_25,
                 pio: p.PIO0,
                 dio: p.PIN_24,
                 clk: p.PIN_29,
@@ -93,7 +93,7 @@ impl Pico2w {
                 sck: p.PIN_18,
                 sdi: p.PIN_19,
                 sdo: p.PIN_16,
-                 cs: p.PIN_17,
+                cs: p.PIN_17,
             },
             mpu6050: Mpu6050Resources {
                 i2c: p.I2C0,

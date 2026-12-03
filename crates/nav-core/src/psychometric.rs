@@ -6,7 +6,7 @@
  * psychometric.rs
  *
  * Description:
- * Handler to process psychometric data from 
+ * Handler to process psychometric data from
  * temperature, pressure, and humidity
  **************************************************************/
 

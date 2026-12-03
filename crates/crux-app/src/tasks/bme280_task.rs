@@ -12,8 +12,8 @@
 /* Public Crates */
 use bme280::spi::BME280;
 use embassy_time::{Duration, Timer};
-use nav_core::psychometric::BaroData;
 use log::{error, info};
+use nav_core::psychometric::BaroData;
 
 /* Local Crates */
 use crate::drivers::bme280_driver::BME280Spi;

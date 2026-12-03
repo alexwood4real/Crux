@@ -9,7 +9,7 @@
  * Task that processes the CYW43
  **************************************************************/
 
- /* Public Crates */
+/* Public Crates */
 use cyw43::{Runner, SpiBus};
 use cyw43_pio::PioSpi;
 use embassy_rp::{gpio::Output, peripherals::PIO0};

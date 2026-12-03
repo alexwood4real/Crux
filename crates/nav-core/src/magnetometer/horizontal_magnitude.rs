@@ -7,9 +7,9 @@
  *
  * Description:
  * Earth's magnetic field is composed of seven parameters.
- * Given the North (x) and East (y) components we are able 
- * to calculate the Horizontal Intensity (H) 
- * 
+ * Given the North (x) and East (y) components we are able
+ * to calculate the Horizontal Intensity (H)
+ *
  * Formula:
  * Magnitude of a Vector
  *
@@ -18,10 +18,10 @@
  * Sources:
  * https://www.ncei.noaa.gov/products/geomagnetism-frequently-asked-questions
  **************************************************************/
- use libm::{powf, sqrtf};
+use libm::{powf, sqrtf};
 
- pub fn calculate_horizontal_magnitude(f: [f32; 2]) -> f32 {
+pub fn calculate_horizontal_magnitude(f: [f32; 2]) -> f32 {
     let [x, y] = f;
 
     sqrtf(powf(x, 2.0) + powf(y, 2.0))
- }
+}

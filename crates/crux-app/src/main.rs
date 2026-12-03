@@ -19,13 +19,13 @@ use embassy_time::{Duration, Timer};
 use log::{error, info};
 
 /* Modules */
+mod board;
 mod drivers;
 mod panic;
-mod board;
 mod tasks;
 
 /* Board */
-use board::pico2w::{Pico2w, Irqs};
+use board::pico2w::{Irqs, Pico2w};
 
 /* Tasks */
 use tasks::{
@@ -53,12 +53,12 @@ async fn main(spawner: Spawner) {
     info!("Configuring CYW43 Wi-Fi chip");
     let cyw43 = board.cyw43;
     init_cyw43(
-        spawner, cyw43.pwr, cyw43.cs, cyw43.pio, cyw43.dio,cyw43.clk,cyw43.dma, Irqs,
+        spawner, cyw43.pwr, cyw43.cs, cyw43.pio, cyw43.dio, cyw43.clk, cyw43.dma, Irqs,
     )
     .await;
 
     /* spawn sensors */
-    
+
     info!("Configure BME 280 sensor");
     let bme280 = board.bme280;
     match init_bme280(bme280.spi, bme280.sck, bme280.sdi, bme280.sdo, bme280.cs) {
@@ -76,7 +76,7 @@ async fn main(spawner: Spawner) {
     info!("Configure QMC 5883P sensor");
     let qmc5883p = board.qmc5883p;
     match init_qmc5883p(qmc5883p.i2c, qmc5883p.scl, qmc5883p.sda, Irqs).await {
-        Ok((q,c)) => spawner.spawn(qmc5883p_task(q, c).unwrap()),
+        Ok((q, c)) => spawner.spawn(qmc5883p_task(q, c).unwrap()),
         Err(_) => error!("Failed to init QMC 5883P, check wiring"),
     }
 }
@@ -86,7 +86,9 @@ async fn main(spawner: Spawner) {
 #[used]
 pub static PICOTOOL_ENTRIES: [embassy_rp::binary_info::EntryAddr; 4] = [
     embassy_rp::binary_info::rp_program_name!(c"Crux"),
-    embassy_rp::binary_info::rp_program_description!(c"This program runs Crux, a Navigation Subsystem."),
+    embassy_rp::binary_info::rp_program_description!(
+        c"This program runs Crux, a Navigation Subsystem."
+    ),
     embassy_rp::binary_info::rp_cargo_version!(),
     embassy_rp::binary_info::rp_program_build_attribute!(),
 ];
