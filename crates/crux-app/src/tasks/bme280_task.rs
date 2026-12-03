@@ -21,11 +21,11 @@ use crate::drivers::bme280_driver::BME280Spi;
 #[embassy_executor::task]
 pub async fn bme280_task(mut bme280: BME280<BME280Spi>) -> ! {
     loop {
-        /* read data from single sample */
+        /* read data from a single sample */
         let measurements = match bme280.measure(&mut embassy_time::Delay) {
             Ok(m) => m,
             Err(e) => {
-                error!("Error reading measurements: {:?}", e);
+                error!("Failed to read BME280 data: {:?}", e);
                 Timer::after(Duration::from_secs(1)).await;
                 continue;
             }

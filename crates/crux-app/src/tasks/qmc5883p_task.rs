@@ -20,12 +20,12 @@ use crate::drivers::qmc5883p_driver::QMC5883PI2c;
 
 #[embassy_executor::task]
 pub async fn qmc5883p_task(mut qmc5883p: QMC5883PI2c, cfg: Qmc5883PConfig) -> ! {
-    /* Task: Read QMC 5883P Data */
+    /* read data from a single sample */
     loop {
         let measurements = match qmc5883p.read_x_y_z().await {
                 Ok(m) => m,
                 Err(e) => { 
-                    error!("Failed to read QMC5883P fields: {:?}", e); 
+                    error!("Failed to read QMC5883P data: {:?}", e); 
                     Timer::after_millis(100).await;
                     continue;
                 }
@@ -42,8 +42,8 @@ pub async fn qmc5883p_task(mut qmc5883p: QMC5883PI2c, cfg: Qmc5883PConfig) -> ! 
             info!("Fields (x,y,x): ({}, {}, {}) uT", magno_data.fields[0], magno_data.fields[1], magno_data.fields[2]);
             info!("Magnitude: {} uT", magno_data.magnitude);
             info!("Horizontal Magnitude: {} uT", magno_data.horizontal_magnitude);
-            info!("Inclination: {}°", magno_data.inclination);
-            info!("Magnetic Heading: {}°", magno_data.magnetic_heading);
+            info!("Inclination: {} rad", magno_data.inclination);
+            info!("Magnetic Heading: {} rad", magno_data.magnetic_heading);
         } else {
             info!("Failed to read sample from QMC 5883P");
         }

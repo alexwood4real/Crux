@@ -30,8 +30,8 @@
     pub fields: [f32; 3],               /* Magnetic Fields (microTeslas) */
     pub magnitude: f32,                 /* Total Magnetic Field Strength (microTeslas) */
     pub horizontal_magnitude: f32,      /* Horizontal Magnetic Field Strength (microTeslas) */
-    pub inclination: f32,               /* Inclination (degrees) */
-    pub magnetic_heading: f32,          /* Magnetic Heading (degrees) */
+    pub inclination: f32,               /* Inclination (Radians) */
+    pub magnetic_heading: f32,          /* Magnetic Heading (Radians) */
  }
 
  /* calcualte data from initial field readings */
