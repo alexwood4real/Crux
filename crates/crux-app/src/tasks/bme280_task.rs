@@ -71,7 +71,7 @@ pub async fn bme280_task(mut bme280: BME280<BME280Spi>) -> ! {
             info!("wet Bulb: {} C", weather_data.wet_bulb);
             info!("Heat Index: {} F", weather_data.heat_index);
         } else {
-            info!("Failed to read sample from sensor");
+            info!("Failed to read sample from BME 280");
         }
 
         /* wait 1 sec before going again */

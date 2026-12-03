@@ -21,7 +21,8 @@
 
  /* holds initial mag reading data */
  pub struct FieldData {
-    pub fields: [f32; 3],  /* (x, y, z) in microTeslas */
+    pub fields: [i16; 3],  /* Magnetic Fields (Gauss) */
+    pub sensitivity: f32,  /* Least Significant Bit (LSB) / Gauss */
  }
 
  /* holds calculated magnetometer data */
@@ -29,15 +30,20 @@
     pub fields: [f32; 3],               /* Magnetic Fields (microTeslas) */
     pub magnitude: f32,                 /* Total Magnetic Field Strength (microTeslas) */
     pub horizontal_magnitude: f32,      /* Horizontal Magnetic Field Strength (microTeslas) */
-    pub inclination: f32,               /* Inclination (radians) */
-    pub magnetic_heading: f32,          /* Magnetic Heading (radians) */
+    pub inclination: f32,               /* Inclination (degrees) */
+    pub magnetic_heading: f32,          /* Magnetic Heading (degrees) */
  }
 
  /* calcualte data from initial field readings */
  impl FieldData {
+   fn convert_gauss_to_microtesla(&self) -> [f32; 3] {
+      let ut = self.fields.map(|g| (g as f32 / self.sensitivity) * 100.0);
+      ut
+    }
+
     pub fn calculate(&self) -> Option<MagnetometerData> {
-        /* unwrap field values */
-        let [x, y, z]: [f32; 3] = self.fields;
+        /* convert field values from Gauss to microTeslas */
+        let [x, y, z]: [f32; 3] = self.convert_gauss_to_microtesla();
 
         /* collect data */
         let mag: f32 = calculate_magnitude([x, y, z]);
