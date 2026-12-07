@@ -22,7 +22,7 @@ pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
     loop {
         match mpu6050.accel_g() {
             Ok([x, y, z]) => info!("accel g: x={} y={} z={}", x, y, z),
-            Err(e) => error!("Failed to read allel_g: {:?}", e),
+            Err(e) => error!("Failed to read accel_g: {:?}", e),
         }
         Timer::after_millis(100).await;
 
