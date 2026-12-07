@@ -12,12 +12,12 @@
 pub mod horizontal_magnitude;
 pub mod inclination;
 pub mod magnetic_heading;
-pub mod magnitude;
 
 pub use horizontal_magnitude::calculate_horizontal_magnitude;
 pub use inclination::calculate_inclination;
 pub use magnetic_heading::calculate_magnetic_heading;
-pub use magnitude::calculate_magnitude;
+
+use crate::math::magnitude::calculate_magnitude;
 
 /* holds initial mag reading data */
 pub struct FieldData {

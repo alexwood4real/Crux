@@ -6,18 +6,13 @@
  * magnitude.rs
  *
  * Description:
- * Earth's magnetic field is composed of seven parameters.
- * Given the Veritical Intensity (z) along with the North (x) and East (y)
- * components, we are able to calculate the Total Intensity (F) which is known
- * as the magnitude.
+ * The magnitude of a given vector
  *
  * Formula:
  * Magnitude of a Vector
  *
  * F = sqrt(x^2 + y^2 + z^2)
  *
- * Sources:
- * https://www.ncei.noaa.gov/products/geomagnetism-frequently-asked-questions
  **************************************************************/
 use libm::{powf, sqrtf};
 
