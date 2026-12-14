@@ -23,9 +23,7 @@ pub async fn qmc5883p_task(mut qmc5883p: QMC5883PI2c, cfg: Qmc5883PConfig) -> ! 
     /* read data from a single sample */
     loop {
         let measurements = match qmc5883p.read_x_y_z().await {
-            Ok(m) => {
-                convert_gauss_to_microtesla(m, cfg.rng.sensitivity())
-            },
+            Ok(m) => convert_gauss_to_microtesla(m, cfg.rng.sensitivity()),
             Err(e) => {
                 error!("Failed to read QMC5883P data: {:?}", e);
                 Timer::after_millis(100).await;
@@ -60,7 +58,7 @@ pub async fn qmc5883p_task(mut qmc5883p: QMC5883PI2c, cfg: Qmc5883PConfig) -> ! 
     }
 }
 
-fn convert_gauss_to_microtesla(f: [i16;3], s: f32) -> [f32; 3] {
-        let ut = f.map(|g| (g as f32 / s) * 100.0);
-        ut
-    }
+fn convert_gauss_to_microtesla(f: [i16; 3], s: f32) -> [f32; 3] {
+    let ut = f.map(|g| (g as f32 / s) * 100.0);
+    ut
+}

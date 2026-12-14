@@ -75,12 +75,15 @@ pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
 
         if let Some(gyro_data) = gyro.calculate() {
             info!(
-                "Angular Velocity Vector (x, y, z) in rad / s: ({}, {}, {})", 
+                "Angular Velocity Vector (x, y, z) in rad / s: ({}, {}, {})",
                 gyro_data.angular_velocity_vector[0],
                 gyro_data.angular_velocity_vector[1],
                 gyro_data.angular_velocity_vector[2]
             );
-            info!("Angular Velocity Magnitude: {}", gyro_data.angular_rate_magnitude);
+            info!(
+                "Angular Velocity Magnitude: {}",
+                gyro_data.angular_rate_magnitude
+            );
         } else {
             info!("Failed to read MPU 6050 gyroscope sample");
         }
@@ -91,7 +94,7 @@ pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
 }
 
 fn convert_dps_to_rps(f: [f32; 3]) -> [f32; 3] {
-    let rps = f.map(|a| a * DEG_TO_RAD );
+    let rps = f.map(|a| a * DEG_TO_RAD);
     rps
 }
 
