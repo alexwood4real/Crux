@@ -12,7 +12,7 @@
 /* Public Crates */
 use embassy_time::Timer;
 use log::{error, info};
-use nav_core::{accelerometer::AccelData};
+use nav_core::accelerometer::AccelData;
 
 /* Local Crates */
 use crate::drivers::mpu6050_driver::MPU6050I2c;
@@ -26,9 +26,7 @@ pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
     loop {
         /* read samples */
         let a_measurements = match mpu6050.accel_g() {
-            Ok(f) => {
-                convert_g_to_mps2(f)
-            },
+            Ok(f) => convert_g_to_mps2(f),
             Err(e) => {
                 error!("Failed to read acceleration fields: {:?}", e);
                 Timer::after_millis(100).await;
@@ -42,17 +40,26 @@ pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
         }
 
         /* transfer samples */
-        let accel: AccelData = AccelData { 
+        let accel: AccelData = AccelData {
             fields: a_measurements,
         };
 
         /* compute data */
         if let Some(accel_data) = accel.calculate() {
-            info!("Fields (x, y, z) m/s^2: ({}, {}, {})", accel_data.fields[0], accel_data.fields[1], accel_data.fields[2]);
+            info!(
+                "Fields (x, y, z) m/s^2: ({}, {}, {})",
+                accel_data.fields[0], accel_data.fields[1], accel_data.fields[2]
+            );
             info!("Magnitude: {}", accel_data.magnitude);
             info!("Deviation from 1 g: {}", accel_data.deviation);
-            info!("Static Pitch Angle (Radians): {}", accel_data.static_pitch_angle);
-            info!("Static Roll Angle (Radians): {}", accel_data.static_roll_angle);
+            info!(
+                "Static Pitch Angle (Radians): {}",
+                accel_data.static_pitch_angle
+            );
+            info!(
+                "Static Roll Angle (Radians): {}",
+                accel_data.static_roll_angle
+            );
         } else {
             info!("Failed to read MPU 6050 accelerometer sample");
         }

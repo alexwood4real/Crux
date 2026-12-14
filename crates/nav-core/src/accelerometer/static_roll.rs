@@ -10,12 +10,12 @@
  * the other wing rises up
  *
  * Formula:
- * 
+ *
  * r = atan2(ay, az)
  *
  **************************************************************/
- use libm::atan2f;
+use libm::atan2f;
 
- pub fn calculate_static_roll(ay: f32, az: f32) -> f32 {
+pub fn calculate_static_roll(ay: f32, az: f32) -> f32 {
     atan2f(ay, az)
- }
+}

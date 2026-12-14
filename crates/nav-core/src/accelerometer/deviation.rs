@@ -6,7 +6,7 @@
  * deviation.rs
  *
  * Description:
- * The magnitude of the acceleration is the measure of 
+ * The magnitude of the acceleration is the measure of
  *
  * Formula:
  * Deviation from Gravity
@@ -15,9 +15,9 @@
  *
  **************************************************************/
 
- /* constants */
+/* constants */
 const GRAVITY: f32 = 9.80665;
 
- pub fn calculate_deviation(a: f32) -> f32 {
+pub fn calculate_deviation(a: f32) -> f32 {
     a - GRAVITY
- }
+}
