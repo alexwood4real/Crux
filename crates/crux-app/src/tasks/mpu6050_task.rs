@@ -12,13 +12,14 @@
 /* Public Crates */
 use embassy_time::Timer;
 use log::{error, info};
-use nav_core::accelerometer::AccelData;
+use nav_core::{accelerometer::AccelData, gyroscope::GyroData};
 
 /* Local Crates */
 use crate::drivers::mpu6050_driver::MPU6050I2c;
 
 /* Constants */
 const GRAVITY: f32 = 9.80665;
+const DEG_TO_RAD: f32 = core::f32::consts::PI / 180.0;
 
 #[embassy_executor::task]
 pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
@@ -34,14 +35,22 @@ pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
             }
         };
 
-        match mpu6050.gyro_dps() {
-            Ok([x, y, z]) => info!("gyro: x={} y={} z={}", x, y, z),
-            Err(e) => error!("Failed to read gyro_dps: {:?}", e),
-        }
+        let g_measurements = match mpu6050.gyro_dps() {
+            Ok(f) => convert_dps_to_rps(f),
+            Err(e) => {
+                error!("Failed to read gyro_dps: {:?}", e);
+                Timer::after_millis(100).await;
+                continue;
+            }
+        };
 
         /* transfer samples */
         let accel: AccelData = AccelData {
             fields: a_measurements,
+        };
+
+        let gyro: GyroData = GyroData {
+            gyro_rds: g_measurements,
         };
 
         /* compute data */
@@ -64,9 +73,29 @@ pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
             info!("Failed to read MPU 6050 accelerometer sample");
         }
 
+        if let Some(gyro_data) = gyro.calculate() {
+            info!(
+                "Angular Velocity Vector (x, y, z) in rad / s: ({}, {}, {})",
+                gyro_data.angular_velocity_vector[0],
+                gyro_data.angular_velocity_vector[1],
+                gyro_data.angular_velocity_vector[2]
+            );
+            info!(
+                "Angular Velocity Magnitude: {}",
+                gyro_data.angular_rate_magnitude
+            );
+        } else {
+            info!("Failed to read MPU 6050 gyroscope sample");
+        }
+
         /* wait 100 ms before going again */
         Timer::after_millis(100).await;
     }
+}
+
+fn convert_dps_to_rps(f: [f32; 3]) -> [f32; 3] {
+    let rps = f.map(|a| a * DEG_TO_RAD);
+    rps
 }
 
 fn convert_g_to_mps2(f: [f32; 3]) -> [f32; 3] {
