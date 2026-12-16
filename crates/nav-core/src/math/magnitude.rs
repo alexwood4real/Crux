@@ -14,10 +14,10 @@
  * F = sqrt(x^2 + y^2 + z^2)
  *
  **************************************************************/
-use libm::{powf, sqrtf};
+use libm::sqrtf;
 
 pub fn calculate_magnitude(f: [f32; 3]) -> f32 {
     let [x, y, z] = f;
 
-    sqrtf(powf(x, 2.0) + powf(y, 2.0) + powf(z, 2.0))
+    sqrtf((x * x) + (y * y) + (z * z))
 }

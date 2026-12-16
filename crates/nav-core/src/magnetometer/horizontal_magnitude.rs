@@ -18,10 +18,10 @@
  * Sources:
  * https://www.ncei.noaa.gov/products/geomagnetism-frequently-asked-questions
  **************************************************************/
-use libm::{powf, sqrtf};
+use libm::sqrtf;
 
 pub fn calculate_horizontal_magnitude(f: [f32; 2]) -> f32 {
     let [x, y] = f;
 
-    sqrtf(powf(x, 2.0) + powf(y, 2.0))
+    sqrtf((x * x) + (y * y))
 }

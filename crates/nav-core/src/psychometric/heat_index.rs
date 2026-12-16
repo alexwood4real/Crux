@@ -45,7 +45,7 @@
  * https://www.weather.gov/ama/heatindex
  * https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml
  **************************************************************/
-use libm::{powf, sqrtf};
+use libm::sqrtf;
 
 pub fn calculate_heat_index(t: f32, rh: f32) -> f32 {
     let temp_f: f32 = (t * 1.8) + 32.0;
@@ -58,10 +58,10 @@ pub fn calculate_heat_index(t: f32, rh: f32) -> f32 {
     let hi: f32 = if avg >= 80.0 {
         /* perform regression */
         let a: f32 = -42.379 + (2.04901523 * temp_f) + (10.14333127 * rh);
-        let b: f32 = -0.22475541 * temp_f * rh - 0.00683783 * powf(temp_f, 2.0);
-        let c: f32 = -0.05481717 * powf(rh, 2.0) + 0.00122874 * powf(temp_f, 2.0) * rh;
+        let b: f32 = -0.22475541 * temp_f * rh - 0.00683783 * (temp_f * temp_f);
+        let c: f32 = -0.05481717 * (rh * rh) + 0.00122874 * (temp_f * temp_f) * rh;
         let d: f32 =
-            0.00085282 * temp_f * powf(rh, 2.0) - 0.00000199 * powf(temp_f, 2.0) * powf(rh, 2.0);
+            0.00085282 * temp_f * (rh * rh) - 0.00000199 * (temp_f * temp_f) * (rh * rh);
 
         hi_temp = a + b + c + d;
 

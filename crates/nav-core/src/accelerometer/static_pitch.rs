@@ -17,18 +17,18 @@
  * p = atan2(ay, sqrt(ax^2 + az^2))
  *
  **************************************************************/
-use libm::{atan2f, powf, sqrtf};
+use libm::{atan2f, sqrtf};
 
 pub fn calculate_static_pitch_ned(f: [f32; 3]) -> f32 {
     let ax = f[0];
     let ay = f[1];
     let az = f[2];
-    atan2f(-ax, sqrtf(powf(ay, 2.0) + powf(az, 2.0)))
+    atan2f(-ax, sqrtf((ay * ay) + (az * az)))
 }
 
 pub fn calculate_static_pitch_enu(f: [f32; 3]) -> f32 {
     let ax = f[0];
     let ay = f[1];
     let az = f[2];
-    atan2f(ay, sqrtf(powf(ax, 2.0) + powf(az, 2.0)))
+    atan2f(ay, sqrtf((ax * ax) + (az * az)))
 }
