@@ -12,14 +12,14 @@
 /* Public Crates */
 use embassy_time::Timer;
 use log::{error, info};
-use nav_core::{accelerometer::AccelData, gyroscope::GyroData};
+use nav_core::{
+    accelerometer::AccelData,
+    gyroscope::GyroData,
+    math::conversions::{convert_dps_to_rps, convert_g_to_mps2},
+};
 
 /* Local Crates */
 use crate::drivers::mpu6050_driver::MPU6050I2c;
-
-/* Constants */
-const GRAVITY: f32 = 9.80665;
-const DEG_TO_RAD: f32 = core::f32::consts::PI / 180.0;
 
 #[embassy_executor::task]
 pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
@@ -91,14 +91,4 @@ pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
         /* wait 100 ms before going again */
         Timer::after_millis(100).await;
     }
-}
-
-fn convert_dps_to_rps(f: [f32; 3]) -> [f32; 3] {
-    let rps = f.map(|a| a * DEG_TO_RAD);
-    rps
-}
-
-fn convert_g_to_mps2(f: [f32; 3]) -> [f32; 3] {
-    let mps = f.map(|g| g * GRAVITY);
-    mps
 }

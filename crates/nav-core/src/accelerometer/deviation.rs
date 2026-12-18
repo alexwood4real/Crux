@@ -14,9 +14,7 @@
  * ∆a = a_mag - 1 g
  *
  **************************************************************/
-
-/* constants */
-const GRAVITY: f32 = 9.80665;
+use crate::math::conversions::GRAVITY;
 
 pub fn calculate_deviation(a: f32) -> f32 {
     a - GRAVITY

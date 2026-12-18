@@ -60,8 +60,7 @@ pub fn calculate_heat_index(t: f32, rh: f32) -> f32 {
         let a: f32 = -42.379 + (2.04901523 * temp_f) + (10.14333127 * rh);
         let b: f32 = -0.22475541 * temp_f * rh - 0.00683783 * (temp_f * temp_f);
         let c: f32 = -0.05481717 * (rh * rh) + 0.00122874 * (temp_f * temp_f) * rh;
-        let d: f32 =
-            0.00085282 * temp_f * (rh * rh) - 0.00000199 * (temp_f * temp_f) * (rh * rh);
+        let d: f32 = 0.00085282 * temp_f * (rh * rh) - 0.00000199 * (temp_f * temp_f) * (rh * rh);
 
         hi_temp = a + b + c + d;
 
