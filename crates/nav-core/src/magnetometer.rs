@@ -25,6 +25,7 @@ pub struct FieldData {
 }
 
 /* holds calculated magnetometer data */
+#[derive(Clone, Copy)]
 pub struct MagnetometerData {
     pub fields: [f32; 3],          /* Magnetic Fields (microTeslas) */
     pub magnitude: f32,            /* Total Magnetic Field Strength (microTeslas) */
@@ -36,14 +37,25 @@ pub struct MagnetometerData {
 /* calcualte data from initial field readings */
 impl FieldData {
     pub fn calculate(&self) -> Option<MagnetometerData> {
-        /* convert field values from Gauss to microTeslas */
+        /* check for bad sample */
+        if !self.fields.iter().all(|v| v.is_finite()) {
+            return None;
+        }
+
+        /* unwrap values from magnetometer */
         let [x, y, z]: [f32; 3] = self.fields;
 
-        /* collect data */
+        /* collect magnetometer data */
         let mag: f32 = calculate_magnitude([x, y, z]);
         let hmag: f32 = calculate_horizontal_magnitude([x, y]);
         let i: f32 = calculate_inclination(z, hmag);
         let mh: f32 = calculate_magnetic_heading(x, y);
+
+        /* verify calculated values */
+        let outputs = [mag, hmag, i, mh];
+        if !outputs.iter().all(|v| v.is_finite()) {
+            return None;
+        }
 
         Some(MagnetometerData {
             fields: [x, y, z],

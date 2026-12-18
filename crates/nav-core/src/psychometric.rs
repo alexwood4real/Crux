@@ -12,7 +12,6 @@
 
 pub mod absolute_humidity;
 pub mod air_denisty;
-pub mod altitude;
 pub mod dew_point;
 pub mod enthalpy;
 pub mod heat_index;
@@ -25,7 +24,6 @@ pub mod wet_bulb;
 
 pub use absolute_humidity::calculate_absolute_humidity;
 pub use air_denisty::calculate_air_density;
-pub use altitude::calculate_altitude;
 pub use dew_point::calculate_dew_point;
 pub use enthalpy::calculate_enthalpy;
 pub use heat_index::calculate_heat_index;
@@ -36,19 +34,15 @@ pub use vapor_pressure::calculate_vapor_pressure;
 pub use vapor_pressure_deficit::calculate_vapor_pressure_deficit;
 pub use wet_bulb::calculate_wet_bulb;
 
-/* holds initial baro reading data */
-pub struct BaroData {
-    pub temperature: f32, /* °C */
-    pub pressure: f32,    /* Pascals */
-    pub humidity: f32,    /* % water vapor in air  */
-}
+use core::ops::RangeInclusive;
 
-/* holds calculated data */
+/* operating ranges */
+const HUM_RANGE_PCT: RangeInclusive<f32> = 0.0..=100.5;
+
+/* holds calculated psychometric data */
+#[derive(Clone, Copy)]
 pub struct PsychometricData {
-    pub temperature: f32,               /* °C */
-    pub pressure: f32,                  /* Pascals */
     pub humidity: f32,                  /* % water vapor in air  */
-    pub altitude: f32,                  /* Altitude (ft) */
     pub saturation_vapor_pressure: f32, /* Hectopascals (hPa) */
     pub vapor_pressure: f32,            /* Vapor Pressure (hPa) */
     pub dew_point: f32,                 /* Dew Point °C */
@@ -62,44 +56,43 @@ pub struct PsychometricData {
     pub heat_index: f32,                /* Heat Index (°F) */
 }
 
-/* calculate data from initial baro readings */
-impl BaroData {
-    pub fn calculate(&self) -> Option<PsychometricData> {
-        /* unwrap values from baro */
-        let temp: f32 = self.temperature;
-        let pres: f32 = self.pressure;
-        let hum: f32 = self.humidity;
-
-        /* collect data */
-        let alt: f32 = calculate_altitude(pres);
-        let svp: f32 = calculate_saturation_vapor_pressure(temp);
-        let vp: f32 = calculate_vapor_pressure(svp, hum);
-        let dp: f32 = calculate_dew_point(vp);
-        let vpd: f32 = calculate_vapor_pressure_deficit(svp, vp);
-        let ah: f32 = calculate_absolute_humidity(temp, vp);
-        let mr: f32 = calculate_mixing_ratio(pres, vp);
-        let sh: f32 = calculate_specific_humidity(mr);
-        let ad: f32 = calculate_air_density(pres, temp, vp);
-        let ent: f32 = calculate_enthalpy(temp, mr);
-        let wb: f32 = calculate_wet_bulb(hum, temp);
-        let hi: f32 = calculate_heat_index(temp, hum);
-
-        Some(PsychometricData {
-            temperature: temp,
-            pressure: pres,
-            humidity: hum,
-            altitude: alt,
-            saturation_vapor_pressure: svp,
-            vapor_pressure: vp,
-            dew_point: dp,
-            vapor_pressure_deficit: vpd,
-            absolute_humidity: ah,
-            mixing_ratio: mr,
-            specific_humidity: sh,
-            air_density: ad,
-            enthalpy: ent,
-            wet_bulb: wb,
-            heat_index: hi,
-        })
+pub fn calculate_psychometric(t: f32, p: f32, h: f32) -> Option<PsychometricData> {
+    /* check for bad sample */
+    if !HUM_RANGE_PCT.contains(&h) {
+        return None;
     }
+
+    /* collect psychometric data */
+    let svp: f32 = calculate_saturation_vapor_pressure(t);
+    let vp: f32 = calculate_vapor_pressure(svp, h);
+    let dp: f32 = calculate_dew_point(vp);
+    let vpd: f32 = calculate_vapor_pressure_deficit(svp, vp);
+    let ah: f32 = calculate_absolute_humidity(t, vp);
+    let mr: f32 = calculate_mixing_ratio(p, vp);
+    let sh: f32 = calculate_specific_humidity(mr);
+    let ad: f32 = calculate_air_density(p, t, vp);
+    let ent: f32 = calculate_enthalpy(t, mr);
+    let wb: f32 = calculate_wet_bulb(h, t);
+    let hi: f32 = calculate_heat_index(t, h);
+
+    /* verify calculated values */
+    let outputs = [svp, vp, dp, vpd, ah, mr, sh, ad, ent, wb, hi];
+    if !outputs.iter().all(|v| v.is_finite()) {
+        return None;
+    }
+
+    Some(PsychometricData {
+        humidity: h,
+        saturation_vapor_pressure: svp,
+        vapor_pressure: vp,
+        dew_point: dp,
+        vapor_pressure_deficit: vpd,
+        absolute_humidity: ah,
+        mixing_ratio: mr,
+        specific_humidity: sh,
+        air_density: ad,
+        enthalpy: ent,
+        wet_bulb: wb,
+        heat_index: hi,
+    })
 }

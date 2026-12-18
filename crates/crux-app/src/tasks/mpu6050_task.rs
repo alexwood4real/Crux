@@ -10,85 +10,89 @@
  **************************************************************/
 
 /* Public Crates */
-use embassy_time::Timer;
+use embassy_time::{Duration, Instant, Ticker};
 use log::{error, info};
 use nav_core::{
-    accelerometer::AccelData,
-    gyroscope::GyroData,
+    accelerometer::{AccelData, AccelerometerData},
+    gyroscope::{GyroData, GyroscopeData},
     math::conversions::{convert_dps_to_rps, convert_g_to_mps2},
+    measurement::{Measurement, Status},
+    time::Timestamp,
 };
 
 /* Local Crates */
+use crate::board::sensors::MPU_6050_HZ;
 use crate::drivers::mpu6050_driver::MPU6050I2c;
+
+fn now() -> Timestamp {
+    Timestamp(Instant::now().as_micros())
+}
 
 #[embassy_executor::task]
 pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
+    /* create time keeping */
+    let mut ticker = Ticker::every(Duration::from_hz(MPU_6050_HZ));
+    let mut seq: u32 = 0;
+
     /* MPU 6050 task */
     loop {
-        /* read samples */
-        let a_measurements = match mpu6050.accel_g() {
-            Ok(f) => convert_g_to_mps2(f),
+        /* update time before reading */
+        ticker.next().await;
+        seq = seq.wrapping_add(1);
+
+        /* read accelerometer sample */
+        let t_a = now();
+        let accel_m: Measurement<AccelerometerData> = match mpu6050.accel_g() {
+            Ok(f) => {
+                /* convert sample to readable data */
+                let accel: AccelData = AccelData {
+                    fields: convert_g_to_mps2(f),
+                };
+
+                /* measure sample */
+                match accel.calculate() {
+                    Some(d_a) => Measurement::valid(t_a, seq, d_a),
+                    None => Measurement::invalid(t_a, seq, Status::OutOfRange),
+                }
+            }
             Err(e) => {
                 error!("Failed to read acceleration fields: {:?}", e);
-                Timer::after_millis(100).await;
-                continue;
+                Measurement::invalid(t_a, seq, Status::SensorError)
             }
         };
 
-        let g_measurements = match mpu6050.gyro_dps() {
-            Ok(f) => convert_dps_to_rps(f),
+        /* read gyroscope sample */
+        let t_g = now();
+        let gyro_m: Measurement<GyroscopeData> = match mpu6050.gyro_dps() {
+            Ok(f) => {
+                /* convert sample to readable data */
+                let gyro: GyroData = GyroData {
+                    gyro_rds: convert_dps_to_rps(f),
+                };
+
+                /* measure sample */
+                match gyro.calculate() {
+                    Some(d_g) => Measurement::valid(t_g, seq, d_g),
+                    None => Measurement::invalid(t_g, seq, Status::OutOfRange),
+                }
+            }
             Err(e) => {
                 error!("Failed to read gyro_dps: {:?}", e);
-                Timer::after_millis(100).await;
-                continue;
+                Measurement::invalid(t_g, seq, Status::SensorError)
             }
         };
 
-        /* transfer samples */
-        let accel: AccelData = AccelData {
-            fields: a_measurements,
-        };
-
-        let gyro: GyroData = GyroData {
-            gyro_rds: g_measurements,
-        };
-
-        /* compute data */
-        if let Some(accel_data) = accel.calculate() {
-            info!(
-                "Fields (x, y, z) m/s^2: ({}, {}, {})",
-                accel_data.fields[0], accel_data.fields[1], accel_data.fields[2]
-            );
-            info!("Magnitude: {}", accel_data.magnitude);
-            info!("Deviation from 1 g: {}", accel_data.deviation);
-            info!(
-                "Static Pitch Angle (Radians): {}",
-                accel_data.static_pitch_angle
-            );
-            info!(
-                "Static Roll Angle (Radians): {}",
-                accel_data.static_roll_angle
-            );
+        /* handle calculated data (#31) */
+        if let Some(a) = accel_m.value {
+            info!("Accelerometer OK, {}", a.magnitude);
         } else {
-            info!("Failed to read MPU 6050 accelerometer sample");
+            info!("Accelerometer Not Read");
         }
 
-        if let Some(gyro_data) = gyro.calculate() {
-            info!(
-                "Angular Velocity Vector (x, y, z) in rad / s: ({}, {}, {})",
-                gyro_data.angular_velocity_vector[0],
-                gyro_data.angular_velocity_vector[1],
-                gyro_data.angular_velocity_vector[2]
-            );
-            info!(
-                "Angular Velocity Magnitude: {}",
-                gyro_data.angular_rate_magnitude
-            );
+        if let Some(g) = gyro_m.value {
+            info!("Gyroscope OK, {}", g.angular_rate_magnitude);
         } else {
-            info!("Failed to read MPU 6050 gyroscope sample");
+            info!("Gyroscope Not Read");
         }
-
-        /* wait 100 ms before going again */
-        Timer::after_millis(100).await;
     }
 }

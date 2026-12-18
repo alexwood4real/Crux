@@ -11,70 +11,64 @@
 
 /* Public Crates */
 use bme280::spi::BME280;
-use embassy_time::{Duration, Timer};
+use embassy_time::{Duration, Instant, Ticker};
 use log::{error, info};
-use nav_core::psychometric::BaroData;
+use nav_core::{
+    air::{AirData, BaroData},
+    measurement::{Measurement, Status},
+    time::Timestamp,
+};
 
 /* Local Crates */
+use crate::board::sensors::BME_280_HZ;
 use crate::drivers::bme280_driver::BME280Spi;
 
 #[embassy_executor::task]
 pub async fn bme280_task(mut bme280: BME280<BME280Spi>) -> ! {
+    /* create time keeping */
+    let mut ticker = Ticker::every(Duration::from_hz(BME_280_HZ));
+    let mut seq: u32 = 0;
+
+    /* BME 280 task */
     loop {
+        /* update time before reading */
+        ticker.next().await;
+        seq = seq.wrapping_add(1);
+
         /* read data from a single sample */
-        let measurements = match bme280.measure(&mut embassy_time::Delay) {
-            Ok(m) => m,
+        let t = Timestamp(Instant::now().as_micros());
+        let air_m: Measurement<AirData> = match bme280.measure(&mut embassy_time::Delay) {
+            Ok(m) => {
+                /* convert sample to readable data */
+                let baro: BaroData = BaroData {
+                    temperature: m.temperature,
+                    pressure: m.pressure,
+                    humidity: Some(m.humidity),
+                };
+
+                /* measure sample */
+                match baro.calculate() {
+                    Some(d) => Measurement::valid(t, seq, d),
+                    None => Measurement::invalid(t, seq, Status::OutOfRange),
+                }
+            }
             Err(e) => {
                 error!("Failed to read BME280 data: {:?}", e);
-                Timer::after(Duration::from_secs(1)).await;
-                continue;
+                Measurement::invalid(t, seq, Status::SensorError)
             }
         };
 
-        /* convert sample to readable data */
-        let baro: BaroData = BaroData {
-            temperature: measurements.temperature,
-            pressure: measurements.pressure,
-            humidity: measurements.humidity,
-        };
+        /* handle calculated data (#31) */
+        if let Some(air) = air_m.value {
+            info!("Air Data OK");
 
-        /* compute weather data from sensor data */
-        if let Some(weather_data) = baro.calculate() {
-            info!("Temperature: {} C", weather_data.temperature);
-            info!("Pressure: {} hPa", weather_data.pressure);
-            info!("Humidity: {} %", weather_data.humidity);
-            info!("Altitude: {} ft", weather_data.altitude);
-            info!(
-                "Saturation Vapor Pressure: {} hPa",
-                weather_data.saturation_vapor_pressure
-            );
-            info!("Vapor Pressure: {} hPa", weather_data.vapor_pressure);
-            info!("Dew Point: {} C", weather_data.dew_point);
-            info!(
-                "Vapor Pressure Deficit: {} hPa",
-                weather_data.vapor_pressure_deficit
-            );
-            info!(
-                "Absolute Humidity: {} g/m^3",
-                weather_data.absolute_humidity
-            );
-            info!(
-                "Mixing Ratio: {} g water / kg dry air",
-                weather_data.mixing_ratio
-            );
-            info!(
-                "Specific Humidity: {} g water / kg dry air",
-                weather_data.specific_humidity
-            );
-            info!("Air Density: {} kg / m^3", weather_data.air_density);
-            info!("Enthalpy: {} kJ/kg", weather_data.enthalpy);
-            info!("wet Bulb: {} C", weather_data.wet_bulb);
-            info!("Heat Index: {} F", weather_data.heat_index);
+            if let Some(ps) = air.psychometrics {
+                info!("Humidity: {}", ps.humidity);
+            } else {
+                info!("Psychometric Data Not Read");
+            }
         } else {
-            info!("Failed to read sample from BME 280");
+            info!("Air Data Not Read");
         }
-
-        /* wait 1 sec before going again */
-        Timer::after(Duration::from_secs(1)).await;
     }
 }
