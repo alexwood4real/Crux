@@ -9,6 +9,8 @@
  * Handler to process gyroscope data in the X, Y, Z directions
  **************************************************************/
 
+pub mod calibration;
+
 use crate::math::magnitude::calculate_magnitude;
 
 /* holds initial gyroscope data */

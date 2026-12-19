@@ -21,7 +21,7 @@ use nav_core::{
 };
 
 /* Local Crates */
-use crate::board::sensors::MPU_6050_HZ;
+use crate::board::{calibration::GYRO_CAL, sensors::MPU_6050_HZ};
 use crate::drivers::mpu6050_driver::MPU6050I2c;
 
 fn now() -> Timestamp {
@@ -66,8 +66,9 @@ pub async fn mpu6050_task(mut mpu6050: MPU6050I2c) -> ! {
         let gyro_m: Measurement<GyroscopeData> = match mpu6050.gyro_dps() {
             Ok(f) => {
                 /* convert sample to readable data */
+                let raw = convert_dps_to_rps(f);
                 let gyro: GyroData = GyroData {
-                    gyro_rds: convert_dps_to_rps(f),
+                    gyro_rds: GYRO_CAL.apply(raw),
                 };
 
                 /* measure sample */
